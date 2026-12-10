@@ -1,0 +1,18 @@
+dgx-spark-dsv41-1000gbs-recipe
+Turnkey 2x NVIDIA DGX Spark Playbook for DeepSeek-V4.1-Flash (EAQ-2.16 + HotBP + Coal4)
+
+Copyright 2026 Robert Hattala / Random Llama Software, LLC (randomllama.dev)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Redistributions must retain this NOTICE file and credit Robert Hattala /
+Random Llama Software, LLC (randomllama.dev).
+
+Upstream Acknowledgements (see CREDITS.md):
+- DeepSeek-AI: DeepSeek-V4.1-Flash base architecture and weights (not redistributed here).
+- Mia-AiLab: Public EXL3 base quantized checkpoint (c5534b90, MIT-tagged on HF) and
+  secondary abliterated transfer checkpoint (45ee5d0f).
+- Upstream TensorFold / DSpark runtime contributors: host serving architecture
+  (zero proprietary binaries distributed here).
+- turboderp (ExLlamaV3, MIT) & Tseng et al. (QTIP, Cornell): EXL3/trellis quantization lineage.
+- Li et al. (EAGLE-3), Zhao et al. (FR-Spec), Dinkelbach (1967), and NVIDIA (DGX Spark /
+  NVIDIA/dgx-spark-playbooks conventions).

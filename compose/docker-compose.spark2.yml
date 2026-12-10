@@ -1,0 +1,52 @@
+# Rank 1 RoCE Follower (spark-2) — Dual NVIDIA DGX Spark TP=2 Compose Template
+# Usage: docker compose --env-file ../.env --env-file ../profiles/t7-default-balanced.env -f compose/docker-compose.spark2.yml up -d
+services:
+  dsv41-tp2-rank1:
+    image: ${RUNTIME_IMAGE:?Set RUNTIME_IMAGE in .env}
+    container_name: dsv41-tp2-worker
+    network_mode: host
+    ipc: host
+    restart: unless-stopped
+    devices:
+      - /dev/infiniband:/dev/infiniband
+    cap_add:
+      - IPC_LOCK
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 1048576
+        hard: 1048576
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      TF_TP_WORLD: "2"
+      TF_TP_RANK: "1"
+      TF_TP_MASTER: ${SPARK1_ROCE_IP:-192.168.100.1}
+      TF_TP_PORT: ${TF_TP_PORT:-29620}
+      TF_RDMA_DEVICES: ${TF_RDMA_DEVICES:-rocep1s0f1,roceP2p1s0f1}
+      TF_RDMA_GID_INDEX: ${TF_RDMA_GID_INDEX:-3}
+      TF_DS_KV_POOL_1M: ${TF_DS_KV_POOL_1M:-1}
+      TF_DS_POOL_TOKENS: ${TF_DS_POOL_TOKENS:-1048576}
+      TF_DS_FP8_PREFILL_SHADOW: ${TF_DS_FP8_PREFILL_SHADOW:-1}
+      TF_DS_ATTN_3B: ${TF_DS_ATTN_3B:-1}
+      TF_DS_COALESCED_TOPK: ${TF_DS_COALESCED_TOPK:-4}
+      TF_DS_COAL4_LO: ${TF_DS_COAL4_LO:-2}
+      TF_DS_COAL4_HI: ${TF_DS_COAL4_HI:-36}
+      TF_DS_HOT_BITPLANE: ${TF_DS_HOT_BITPLANE:-3}
+      TF_DS_IGDREM_L15: ${TF_DS_IGDREM_L15:-1}
+      TF_DS_DRAFT_HEAD_MODE: ${TF_DS_DRAFT_HEAD_MODE:-3}
+      TF_DS_TARGET_HEAD_FAST: ${TF_DS_TARGET_HEAD_FAST:-0}
+      TF_DS_P16_DIR: ${TF_DS_P16_DIR:-/hostcal/p16}
+      TF_DS_MARKOV_L2_DIR: ${TF_DS_MARKOV_L2_DIR:-/hostcal/compass}
+      TF_DS_RANK_CACHE: /rank-cache
+    volumes:
+      - ${HF_CACHE_DIR:-/data/huggingface}:/hf:ro
+      - ${OVERLAY_ROOT:-/data/dsv41-overlays}:/hostcal:ro
+      - ${EAQ_RANK_CACHE_ROOT:-/data/dsv41-eaq216-cache}/rank1:/rank-cache:ro

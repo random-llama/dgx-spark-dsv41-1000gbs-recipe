@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this Dual DGX Spark deployment playbook or profile suite, please cite our companion paper and software archive."
+type: software
+title: "dgx-spark-dsv41-1000gbs-recipe: Turnkey 2x NVIDIA DGX Spark Deployment Playbook for DeepSeek-V4.1-Flash"
+version: "1.0.0"
+date-released: "2026-12-10"
+license: Apache-2.0
+authors:
+  - family-names: "Hattala"
+    given-names: "Robert"
+    affiliation: "Random Llama Software, LLC"
+    website: "https://randomllama.dev"
+repository-code: "https://github.com/random-llama/dgx-spark-dsv41-1000gbs-recipe"
+url: "https://randomllama.dev"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.PENDING"
+    description: "Zenodo archival DOI (pre-reserved before v1.0.0 publication)"
+  - type: doi
+    value: "10.57967/hf/PENDING"
+    description: "Hugging Face companion calibration artifacts DOI"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Hattala"
+      given-names: "Robert"
+      affiliation: "Random Llama Software, LLC"
+  title: "Breaking the LPDDR5x Memory Wall on 552B Sparse MoEs: Coupled Roofline-Split Precision, Dual-Plane SASS Speculation, and Free-Ride Expert Coalescing on Dual NVIDIA DGX Sparks"
+  year: 2026
+  month: 12
+  publisher:
+    name: "Random Llama Software, LLC"
