@@ -1,5 +1,9 @@
 # Turnkey Dual DGX Spark Playbook: `DeepSeek-V4.1-Flash` at `1,000+ GB/s` Effective Iron (`dgx-spark-dsv41-1000gbs-recipe`)
 
+**BeastLlama v2 (Phase 17.1) · Built by Robert Hattala ([@Beast_Llama_](https://x.com/Beast_Llama_) / [Random Llama Software, LLC](https://randomllama.dev))**
+
+> **Which repo is this?** This is the **3-command setup playbook** to deploy BeastLlama v2 on 2x DGX Sparks (includes both `Mia-1017` default and `pre-1017` profiles). Want the 15-page whitepaper, proofs, and standalone CUDA kernels? See **[`spark-1000gbs-moe`](https://github.com/random-llama/spark-1000gbs-moe)**.
+
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Core Kernels & Whitepaper](https://img.shields.io/badge/Core_Paper-spark--1000gbs--moe-1B365D.svg)](https://github.com/random-llama/spark-1000gbs-moe)
 [![HF Calibration Artifacts](https://img.shields.io/badge/HF_Artifacts-DeepSeek--V4.1--Flash--EAQ216-008080.svg)](https://huggingface.co/randomllama/DeepSeek-V4.1-Flash-EAQ216-HotBP-TP2)
