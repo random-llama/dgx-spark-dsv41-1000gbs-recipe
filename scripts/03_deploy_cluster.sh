@@ -13,13 +13,13 @@ fi
 # shellcheck disable=SC1090
 source "${ENV_FILE}"
 
-PROFILE_ARG="${PROFILE:-t7-default-balanced}"
+PROFILE_ARG="${PROFILE:-mia1017-agentic-code}"
 ACTION="up"
 while [ $# -gt 0 ]; do
   case "$1" in
     --profile) PROFILE_ARG="$2"; shift 2 ;;
     --stop) ACTION="down"; shift ;;
-    *) echo "Usage: $0 [--profile t7-default-balanced|t5-max-concurrency|mia1017-optional-transfer] [--stop]" >&2; exit 1 ;;
+    *) echo "Usage: $0 [--profile mia1017-agentic-code|pre1017-max-throughput|pre1017-max-concurrency] [--stop]" >&2; exit 1 ;;
   esac
 done
 

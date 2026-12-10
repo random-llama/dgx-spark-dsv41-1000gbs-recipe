@@ -3,11 +3,12 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Core Kernels & Whitepaper](https://img.shields.io/badge/Core_Paper-spark--1000gbs--moe-1B365D.svg)](https://github.com/random-llama/spark-1000gbs-moe)
 [![HF Calibration Artifacts](https://img.shields.io/badge/HF_Artifacts-DeepSeek--V4.1--Flash--EAQ216-008080.svg)](https://huggingface.co/randomllama/DeepSeek-V4.1-Flash-EAQ216-HotBP-TP2)
-[![ReceiptBench Verified](https://img.shields.io/badge/ReceiptBench-Verify_Live-D97706.svg)](https://receiptbench.dev)
+[![ReceiptBench Verified](https://img.shields.io/badge/ReceiptBench-2x_Harness--valid-D97706.svg)](https://receiptbench.dev/compare?a=c849587b-a8e8-435c-9eb6-d2122078442e&b=bcaa79a4-d745-4582-9a17-88d3e8607397)
+[![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25069232-1B365D.svg)](https://doi.org/10.5281/zenodo.25069232)
 
 3-command deployment playbook modeled on [`NVIDIA/dgx-spark-playbooks`](https://github.com/NVIDIA/dgx-spark-playbooks) for deploying **DeepSeek-V4.1-Flash (552B Sparse MoE, 1M context pool)** across **2x NVIDIA DGX Spark (`2x GB10`, `256 GiB` unified LPDDR5x, `200 Gb/s` ConnectX-7 RoCE, `TP=2`)** with our Phase 17.1 `EAQ-2.16 + HotBP=3 + Coal4(2..36) + Attn3b + HeadK4 + FP8 Prefill Shadow` stack.
 
-> **Clean-Room Policy:** This playbook ships Apache-2.0 deployment scripts, Docker Compose templates, and profile presets only. Base model weights (`Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-3.0bpw`, commit `c5534b90`) and any compatible runtime image are fetched directly by the operator under their respective upstream licenses. See [`CREDITS.md`](CREDITS.md).
+> **Clean-Room Policy:** This playbook ships Apache-2.0 deployment scripts, Docker Compose templates, and profile presets only. Base model weights (`Mia-AiLab/DeepSeek-V4.1-Flash-1017-EXL3-EAQ-v1.1-2.9-bpw` `aee640e2` and `Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-3.0bpw` `c5534b90`, MIT License) and any compatible runtime image are fetched directly by the operator under their respective upstream licenses. See [`CREDITS.md`](CREDITS.md).
 
 ---
 
@@ -47,11 +48,22 @@ python3 scripts/04_verify_endpoint.py --base-url "http://127.0.0.1:${PORT:-8897}
 
 Select your profile in `.env` (`PROFILE=...`) or pass `--profile <name>` to `scripts/03_deploy_cluster.sh`:
 
-| Profile (`profiles/*.env`) | Checkpoint | Maritime `prose512` | Raft `prose200` | `code200` (`temp=0`) | Peak JSON `384` | Steady `C4` / `C8` | Best For |
+| Profile (`profiles/*.env`) | Checkpoint (MIT) | Maritime `prose512` | Raft `prose200` | `code200` (`temp=0`) | Peak JSON `384` | Steady `C4` / `C8` | Best For |
 |---|---|---:|---:|---:|---:|---:|---|
-| **`t7-default-balanced`** *(Default)* | `c5534b90` (`pre-1017`) | **`83.42 tok/s`** | **`95.85 tok/s`** | `142.94 tok/s` | **`156.13 tok/s`** | `223.9` / `280.3` | Canonical paper baseline & all-around daily driver |
-| **`t5-max-concurrency`** | `c5534b90` (`pre-1017`) | `79.90 tok/s` | `92.60 tok/s` | `148.50 tok/s` | `153.94 tok/s` | **`233.5`** / **`282.2`** | Heavy multi-agent `C4`/`C8` concurrency (`284.3` C4 pk) |
-| **`mia1017-optional-transfer`** | `45ee5d0f` (`Mia-1017`) | `77.74 tok/s` | `89.73 tok/s` | **`164.07 tok/s`** | `142.58 tok/s` | `184.3` / `247.6` | Secondary transfer on abliterated `Mia-EAQ-v1.1-1017` (`15/15` parity) |
+| **`mia1017-agentic-code`** *(Default)* | `DeepSeek-V4.1-Flash-1017` (`Mia-EAQ-v1.1-1017`) | `77.74 tok/s` | `89.73 tok/s` | **`164.07 tok/s`** | `142.58 tok/s` | `184.3` / `247.6` | Flagship coding & agentic daily driver (`15/15` parity, `127.7` Vision, `76.3` stoch) |
+| **`pre1017-max-throughput`** | `DeepSeek-V4.1-Flash` (`c5534b90`) | **`83.42 tok/s`** | **`95.85 tok/s`** | `142.94 tok/s` | **`156.13 tok/s`** | `223.9` / `280.3` | Raw prose/JSON throughput & canonical Phase 11–17 baseline (`972K` Needle PASS) |
+| **`pre1017-max-concurrency`** | `DeepSeek-V4.1-Flash` (`c5534b90`) | `79.90 tok/s` | `92.60 tok/s` | `148.50 tok/s` | `153.94 tok/s` | **`233.5`** / **`282.2`** | Heavy multi-agent `C4`/`C8` concurrency (`284.3` C4 pk, `300.1` M3c C8) |
+
+> **Why the two checkpoints split wins:** `Mia-EAQ-v1.1-1017` keeps the sparse-attention indexer path at source precision (`BF16`) across the 8 indexer layers (`2, 8, 14, 20, 24, 28, 32, 36`), trading a small amount of multi-stream `C4`/`C8` DRAM bandwidth for stronger single-stream coding draft acceptance (`164.07 tok/s`, `1,272 GB/s` effective iron) and `15/15` deep parity.
+
+### Independent Ed25519-Signed Receipts (`receiptbench.dev`, `spark-2x` `TP2`, 28/28 `Harness-valid`)
+
+Compare both verified profiles live on **[receiptbench.dev/compare](https://receiptbench.dev/compare?a=c849587b-a8e8-435c-9eb6-d2122078442e&b=bcaa79a4-d745-4582-9a17-88d3e8607397)** (`sparklab` `temp=1.0` anti-cache nonces + `tool-eval-bench` Hard Mode, 0 errors, 0 Xids):
+
+| Profile | Live Receipt | C1 Draftable | C1 Adv. | C4 Agg | C8 Agg | TTFT p50 | Tool-Eval Hard (`no_think` / `think`) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`mia1017-agentic-code`** *(Default, `aee640e2`)* | [`bcaa79a4`](https://receiptbench.dev/run/bcaa79a4-d745-4582-9a17-88d3e8607397) | `84.4 tok/s` | `70.0 tok/s` | **`158.0 tok/s`** | **`193.3 tok/s`** | `328 ms` | `82.0%` (`82.0` / `81.0`) |
+| **`pre1017-max-throughput`** (`c5534b90`) | [`c849587b`](https://receiptbench.dev/run/c849587b-a8e8-435c-9eb6-d2122078442e) | **`88.4 tok/s`** | **`72.6 tok/s`** | `156.9 tok/s` | `193.2 tok/s` | **`323 ms`** | **`87.0%`** (`87.0` / `81.0`) |
 
 ---
 

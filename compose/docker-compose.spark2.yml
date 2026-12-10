@@ -1,5 +1,5 @@
 # Rank 1 RoCE Follower (spark-2) — Dual NVIDIA DGX Spark TP=2 Compose Template
-# Usage: docker compose --env-file ../.env --env-file ../profiles/t7-default-balanced.env -f compose/docker-compose.spark2.yml up -d
+# Usage: docker compose --env-file ../.env --env-file ../profiles/mia1017-agentic-code.env -f compose/docker-compose.spark2.yml up -d
 services:
   dsv41-tp2-rank1:
     image: ${RUNTIME_IMAGE:?Set RUNTIME_IMAGE in .env}

@@ -23,7 +23,11 @@ Battle-tested fixes from Phases 1–17.1 across dual NVIDIA DGX Sparks (`2x GB10
 ## 4. Target HeadFast Break-Even (`TF_DS_TARGET_HEAD_FAST`)
 - When drafting with full-vocab `HeadK4` (`TF_DS_DRAFT_HEAD_MODE=3`), dual-precision target head fast-path only breaks even when fallback rate $p_{\mathrm{fb}} < 33.3\%$. Default `t7-default-balanced.env` sets `TF_DS_TARGET_HEAD_FAST=0` (exact `6.0-bpw` target verification) for peak prose/JSON quality and speed.
 
-## 5. Verifying Zero Kernel Xids After Long Runs
+## 5. `TFDSRK01` / `int16` Footer When Building `Attn3b` on `Mia-EAQ-v1.1-1017`
+- **Symptom:** `Attn3b` overlay fails to load or drops Raft/code speed on `1017` shards because `Mia-EAQ-v1.1-1017` stores sparse-attention indexer layers (`2, 8, 14, 20, 24, 28, 32, 36`) at source `BF16` precision with a `TFDSRK01` `int16` footer layout.
+- **Fix:** Ensure `TF_DS_P16_DIR` points to the `1017`-matched overlay directory (`/hostcal/p16_1017`) and `TF_DS_MARKOV_L2_DIR` points to `/hostcal/compass_1017` (already configured in `profiles/mia1017-agentic-code.env`).
+
+## 6. Verifying Zero Kernel Xids After Long Runs
 ```bash
 journalctl -k --since="-30min" --no-pager | grep -iE "NVRM: Xid|Out of memory" || echo "0 Xids / 0 OOMs"
 ```
