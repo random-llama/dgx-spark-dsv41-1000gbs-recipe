@@ -1,8 +1,8 @@
-# Turnkey Dual DGX Spark Playbook: `DeepSeek-V4.1-Flash` at `1,000+ GB/s` Effective Iron (`dgx-spark-dsv41-1000gbs-recipe`)
+# Clean-Room Dual DGX Spark Playbook: `DeepSeek-V4.1-Flash` at `1,000+ GB/s` Effective Bandwidth (`dgx-spark-dsv41-1000gbs-recipe`)
 
 **BeastLlama v2 (Phase 17.1) · Built by Robert Hattala ([@Beast_Llama_](https://x.com/Beast_Llama_) / [Random Llama Software, LLC](https://randomllama.dev))**
 
-> **Which repo is this?** This is the **3-command setup playbook** to deploy BeastLlama v2 on 2x DGX Sparks (includes both `Mia-1017` default and `pre-1017` profiles). Want the 15-page whitepaper, proofs, and standalone CUDA kernels? See **[`spark-1000gbs-moe`](https://github.com/random-llama/spark-1000gbs-moe)**.
+> **Which repo is this?** This is the **clean-room setup playbook** (scripts, Docker Compose templates, and profile presets for 2x DGX Sparks, supporting both `Mia-1017` default and `pre-1017` profiles). Want the 15-page whitepaper, proofs, and standalone CUDA kernels? See **[`spark-1000gbs-moe`](https://github.com/random-llama/spark-1000gbs-moe)**.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Core Kernels & Whitepaper](https://img.shields.io/badge/Core_Paper-spark--1000gbs--moe-1B365D.svg)](https://github.com/random-llama/spark-1000gbs-moe)
@@ -10,9 +10,9 @@
 [![ReceiptBench Verified](https://img.shields.io/badge/ReceiptBench-2x_Harness--valid-D97706.svg)](https://receiptbench.dev/compare?a=c849587b-a8e8-435c-9eb6-d2122078442e&b=bcaa79a4-d745-4582-9a17-88d3e8607397)
 [![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.25069232-1B365D.svg)](https://doi.org/10.5281/zenodo.25069232)
 
-3-command deployment playbook modeled on [`NVIDIA/dgx-spark-playbooks`](https://github.com/NVIDIA/dgx-spark-playbooks) for deploying **DeepSeek-V4.1-Flash (552B Sparse MoE, 1M context pool)** across **2x NVIDIA DGX Spark (`2x GB10`, `256 GiB` unified LPDDR5x, `200 Gb/s` ConnectX-7 RoCE, `TP=2`)** with our Phase 17.1 `EAQ-2.16 + HotBP=3 + Coal4(2..36) + Attn3b + HeadK4 + FP8 Prefill Shadow` stack.
+Clean-room deployment playbook modeled on [`NVIDIA/dgx-spark-playbooks`](https://github.com/NVIDIA/dgx-spark-playbooks) for deploying **DeepSeek-V4.1-Flash (552B Sparse MoE, 1M context pool)** across **2x NVIDIA DGX Spark (`2x GB10`, `256 GiB` unified LPDDR5x, `200 Gb/s` ConnectX-7 RoCE, `TP=2`)** with our Phase 17.1 `EAQ-2.16 + HotBP=3 + Coal4(2..36) + Attn3b + HeadK4 + FP8 Prefill Shadow` stack. ("Effective bandwidth" = `7.752 GB/token x tok/s` from avoided DRAM reads; physical LPDDR5x wire bandwidth remains `546 GB/s`.)
 
-> **Clean-Room Policy:** This playbook ships Apache-2.0 deployment scripts, Docker Compose templates, and profile presets only. Base model weights (`Mia-AiLab/DeepSeek-V4.1-Flash-1017-EXL3-EAQ-v1.1-2.9-bpw` `aee640e2` and `Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-3.0bpw` `c5534b90`, MIT License) and any compatible runtime image are fetched directly by the operator under their respective upstream licenses. See [`CREDITS.md`](CREDITS.md).
+> **Clean-Room & Prerequisites Policy:** This repo is **not** a one-click container drop-in. It ships Apache-2.0 deployment scripts, Docker Compose templates, and profile presets only. Operators provide passwordless SSH between `spark-1` and `spark-2`, upstream MIT base weights (`Mia-AiLab/DeepSeek-V4.1-Flash-1017-EXL3-EAQ-v1.1-2.9-bpw` `aee640e2` or `Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-3.0bpw` `c5534b90`), and a compatible [`ashhart/TensorFold`](https://github.com/ashhart/TensorFold) (`Apache-2.0`) runtime build with our Phase 17.1 CUDA/Zig patches applied (pre-built patched runtime images are not redistributed here; upstream TensorFold integration proposal in progress). See [`CREDITS.md`](CREDITS.md).
 
 ---
 
@@ -27,7 +27,7 @@
 
 ---
 
-## 3-Command Quickstart
+## Setup Steps (After Building Compatible Patched Runtime)
 
 ```bash
 # 0. Clone and configure your two RoCE IPs + local shard paths
@@ -60,9 +60,9 @@ Select your profile in `.env` (`PROFILE=...`) or pass `--profile <name>` to `scr
 
 > **Why the two checkpoints split wins:** `Mia-EAQ-v1.1-1017` keeps the sparse-attention indexer path at source precision (`BF16`) across the 8 indexer layers (`2, 8, 14, 20, 24, 28, 32, 36`), trading a small amount of multi-stream `C4`/`C8` DRAM bandwidth for stronger single-stream coding draft acceptance (`164.07 tok/s`, `1,272 GB/s` effective iron) and `15/15` deep parity.
 
-### Independent Ed25519-Signed Receipts (`receiptbench.dev`, `spark-2x` `TP2`, 28/28 `Harness-valid`)
+### Self-Submitted Ed25519-Signed Receipts (`receiptbench.dev`, `spark-2x` `TP2`, 28 Bot Checks / 14 Site Rules, `Harness-valid`)
 
-Compare both verified profiles live on **[receiptbench.dev/compare](https://receiptbench.dev/compare?a=c849587b-a8e8-435c-9eb6-d2122078442e&b=bcaa79a4-d745-4582-9a17-88d3e8607397)** (`sparklab` `temp=1.0` anti-cache nonces + `tool-eval-bench` Hard Mode, 0 errors, 0 Xids):
+Compare both self-submitted profiles live on **[receiptbench.dev/compare](https://receiptbench.dev/compare?a=c849587b-a8e8-435c-9eb6-d2122078442e&b=bcaa79a4-d745-4582-9a17-88d3e8607397)** (`sparklab` `temp=1.0` anti-cache nonces + `tool-eval-bench` Hard Mode, 0 errors, 0 Xids; awaiting independent second-rig re-runs for `Verified`):
 
 | Profile | Live Receipt | C1 Draftable | C1 Adv. | C4 Agg | C8 Agg | TTFT p50 | Tool-Eval Hard (`no_think` / `think`) |
 |---|---|---:|---:|---:|---:|---:|---:|
