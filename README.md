@@ -69,6 +69,16 @@ Compare both self-submitted profiles live on **[receiptbench.dev/compare](https:
 | **`mia1017-agentic-code`** *(Default, `aee640e2`)* | [`bcaa79a4`](https://receiptbench.dev/run/bcaa79a4-d745-4582-9a17-88d3e8607397) | `84.4 tok/s` | `70.0 tok/s` | **`158.0 tok/s`** | **`193.3 tok/s`** | `328 ms` | `82.0%` (`82.0` / `81.0`) |
 | **`pre1017-max-throughput`** (`c5534b90`) | [`c849587b`](https://receiptbench.dev/run/c849587b-a8e8-435c-9eb6-d2122078442e) | **`88.4 tok/s`** | **`72.6 tok/s`** | `156.9 tok/s` | `193.2 tok/s` | **`323 ms`** | **`87.0%`** (`87.0` / `81.0`) |
 
+### SparkModelBench Submission (`Enntity/sparkmodelbench`)
+
+- **Pull Request:** https://github.com/Enntity/sparkmodelbench/pull/79 (slug: `deepseek-v41-flash-beastllama-p17-tp2`, first `DeepSeek-V4.1-Flash` entry on SparkModelBench, all 7 lanes, `0` errors, `0` Xids)
+- **Decode:** Code **`142.1 tok/s`** · Prose **`96.0 tok/s`** · Structured **`168.3 tok/s`** (`11/15` gates; `code` hit 8K thinking cap on 4/5)
+- **Prefill & Prefix Replay:** Cold `2,021–2,354 tok/s` (`8K` → `256K`), warm replay **`0.90–2.37s`** (**`31–60×`** prefix-cache speedup at 64K–256K)
+- **2-Hop Needles (16K–128K):** **`23/24` (`95.8%`)**
+- **Staggered C4:** **`51.47s`** median wall · **`3.58s`** max gap (`3/3` full streams)
+- **Concurrency:** C1 **`97.4`** · C2 **`103.3`** · C4 **`121.5`** · C8 **`161.9 tok/s`** agg
+- **RigMark Quality:** **`9/12`** (`go-worker-pool` passed all 4 code checks before hitting the 8,192-token cap on wrap-up)
+
 ---
 
 ## OpenAI-Compatible API Check
