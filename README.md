@@ -16,6 +16,24 @@ Clean-room deployment playbook modeled on [`NVIDIA/dgx-spark-playbooks`](https:/
 
 ---
 
+## v1.1.0 Update — Phase 18.3 (`P18.3` Adaptive + 64 Hot Shadows + `Coal5` + 2-Stage Thinking Closer)
+
+`v1.1.0` adds three new profiles (`profiles/p18-speed-fidelity.env`, `profiles/p18-strict-exact.env`, `profiles/p18-128-32.env`), full **43-key `TF_*` passthrough** in `compose/docker-compose.spark{1,2}.yml`, and a parameterized `--rank 0|1|both` `scripts/02_fetch_and_build_tp2.sh` builder.
+
+| Phase 18.3 Verified Metric (`2x DGX Spark`, `1M` Context, `0` Xids, `0` Skipped SSE) | Frozen `P17.1 T7` | **`P18.3` Promoted (`p18-speed-fidelity.env`)** | Delta |
+|---|---:|---:|---:|
+| **Teacher-Forced NLL (`short` ABBA)** | `0.90267` | **`0.84411`** (`5.0-bpw Attn` + adaptive 3b) | **`-0.05856` nats** |
+| **SparkModelBench Overall NLL (`54,957` tok / `32K` long)** | — | **`0.90014`** (`0.58023` 32K, `0` non-finite) | **Full `32K` `/v1/completions`** |
+| **RigMark Decode Gates (`PROSE` / `CODE` / `STRUCTURED`)** | `11/15` | **`15/15 PASS`** (`56.9` / `84.6` / `112.1`) | **`+4` gates (2-stage think closer)** |
+| **2-Hop Needles (`16K`–`128K`)** | `23/24` | **`24/24` (`100%`)** | **`+1` needle** |
+| **Staggered C4 Wall Time (`4x16K`)** | `51.47 s` | **`42.08 s`** | **`-18.2%` faster** |
+| **200-Req `C8` p95 Cold TTFT (Packed Short Prefill)** | `1,316 ms` | **`684–819 ms`** | **`-38%` to `-48%` faster** |
+| **Prefix Replay (`32K` / `262K`)** | `0.90–2.37 s` | **`0.35 s` (`93,716 tok/s`) / `0.46 s` (`564,555 tok/s`)** | **`36x–232x` speedup** |
+| **Local ReceiptBench v0.3.0 (`36/36 PASS`, `calibrated`)** | `C4 121.3` (pre-P18.3) | **`C1 65.3` / `C4 150.7 tok/s`** · `Tool-Eval 84.0` | **`+24.2%` `C4` tok/s** |
+| **ABBA Steady / Peak `C4` & `C8` (`Coal5` + 64 Hot Shadows)** | `103.0` / `139.1` | **`128.9` (`135.5` pk) / `153.8` (`165.6` pk)** | **`+25.1%` C4 / `+10.6%` C8** |
+
+---
+
 ## Hardware & Software Prerequisites
 
 | Requirement | Specification |
